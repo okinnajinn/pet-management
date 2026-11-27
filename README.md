@@ -1,73 +1,187 @@
-# Система учета домашних животных
+# Paws — Pet Management System
 
-«Лапы», версия 1.0.0. Учебный проект по теме № 60 дисциплины «Поддержка и тестирование программных модулей». В приложении ведутся карточки питомцев, справочники, разрешения ветеринаров, осмотры и вакцинации.
+A web-based pet management system designed to manage pet records, owners, veterinary examinations, and vaccinations.
 
-## Установка и запуск на Linux
+**Version:** 1.0.0  
+**Project type:** Educational software project
 
-Проверенная конфигурация — Linux, Python 3.12, SQLite 3.45.1 и Firefox 153. Нужны Python с модулем venv, браузер и свободное место для БД и резервных копий. В Debian и Ubuntu модуль venv устанавливается пакетом python3-venv.
+## Features
 
-Выполните из корня проекта.
+- Role-based authentication and authorization
+- Pet registration and management
+- Owner management
+- Species and breed directories
+- Veterinary examinations and vaccinations
+- Veterinary access management
+- Event revision history
+- Search and filtering
+- Pet archiving
+- Database backup and recovery
+- Error logging
+- Automated testing
 
-```sh
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Backend |
+| Flask | Web framework |
+| SQLite | Database |
+| HTML5 | User interface |
+| CSS3 | Styling |
+| JavaScript | Client-side functionality |
+| Pytest | Automated testing |
+
+## User Roles
+
+### Administrator
+
+Manages user accounts, pet records, species and breeds, veterinary permissions, database backups, and error logs.
+
+### Owner
+
+Views personal pet records, veterinary history, upcoming appointments, archived records, and manages contact information.
+
+### Veterinarian
+
+Accesses authorized pet records, registers examinations and vaccinations, updates personal veterinary records, and views previous revisions.
+
+## Installation
+
+Create a virtual environment and install dependencies:
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
+```
+
+Initialize the database and load demonstration data:
+
+```bash
 flask --app pet_management init-db
 flask --app pet_management check-db
 flask --app pet_management seed-demo
+```
+
+Start the application:
+
+```bash
 flask --app pet_management run --host 127.0.0.1
 ```
 
-Откройте <http://127.0.0.1:5000>. Команды инициализации и загрузки примеров выполняются один раз для новой демонстрационной БД. Для чистой рабочей базы после инициализации выполните `flask --app pet_management create-admin` и введите данные в интерактивных приглашениях.
+Open http://127.0.0.1:5000 in your browser.
 
-Для локальной проверки HTTPS запустите Flask с временным самоподписанным сертификатом.
+Initialization and demonstration data commands are intended for a new database.
 
-```sh
+## Local HTTPS
+
+```bash
 PETS_HTTPS=1 flask --app pet_management run --host 127.0.0.1 --cert=adhoc
 ```
 
-Откройте <https://127.0.0.1:5000>. Исключение доверия временному сертификату применяйте для этого локального запуска. Для сетевой эксплуатации используйте WSGI-сервер за обратным прокси с доверенным TLS-сертификатом и установите `PETS_HTTPS=1` для защиты cookie. Демонстрационные учётные записи предназначены для локальной проверки.
+Open https://127.0.0.1:5000.
 
-Каталог приложения по умолчанию — `instance/`. Переменная `PETS_INSTANCE` задаёт отдельный каталог. Доступ к этому каталогу и резервным копиям предоставляется учётной записи сервера и оператору восстановления.
+The local HTTPS configuration uses a temporary self-signed certificate. Network deployments require a production WSGI server and a trusted TLS certificate.
 
-## Демонстрационные учётные записи
+## Demo Accounts
 
-| Роль | Логин | Пароль |
-| --- | --- | --- |
-| Администратор | `demo_admin` | `Paws-Admin-26!` |
-| Владелец Луны и Бруно | `demo_owner` | `Paws-Owner-26!` |
-| Ветеринар с доступом к Луне | `demo_vet` | `Paws-Vet-26!` |
-| Владелец Тиши | `demo_owner2` | `Paws-Owner2-26!` |
+| Role | Username | Password |
+|---|---|---|
+| Administrator | demo_admin | Paws-Admin-26! |
+| Owner | demo_owner | Paws-Owner-26! |
+| Veterinarian | demo_vet | Paws-Vet-26! |
+| Second owner | demo_owner2 | Paws-Owner2-26! |
 
-## Руководство пользователя
+These accounts are intended for local demonstration purposes only.
 
-- **Администратор.** В разделе «Пользователи» создавайте учётные записи, назначайте роли и меняйте статус. В «Справочниках» заведите вид и породу. В «Питомцах» создайте карточку и выберите владельца. На странице питомца можно назначить другого владельца, предоставить или отозвать доступ ветеринара и перенести карточку в архив. В боковом меню доступны журнал ошибок и резервное копирование.
-- **Владелец.** Откройте карточку в разделе «Питомцы», чтобы увидеть историю и предстоящие даты. Пользуйтесь поиском и фильтрами по кличке, виду и породе. Телефон и электронную почту можно изменить в разделе «Мои контакты». Архивные карточки доступны в разделе «Архив».
-- **Ветеринар.** Откройте разрешённую карточку и добавьте мероприятие. Выберите осмотр или вакцинацию, укажите дату и результат. Для вакцинации заполните название вакцины. При необходимости задайте следующую дату. Собственную запись можно отредактировать и открыть её предыдущие версии. Архивная история доступна для чтения при действующем разрешении.
+To create an administrator for a clean database:
 
-Даты отображаются в формате `YYYY-MM-DD`. Ограничения на текущую дату рассчитываются по UTC согласно схеме SQLite.
+```bash
+flask --app pet_management create-admin
+```
 
-## Резервное копирование и восстановление
+## Project Structure
 
-1. В разделе «Резервные копии» нажмите «Создать копию». Сервер сохранит проверенный файл в `instance/backups/`.
-2. Остановите Flask и другие процессы, использующие БД. Укажите имя нужной копии и подтвердите восстановление в консоли.
+```text
+pet-management/
+├── database/
+│   └── schema.sql
+├── docs/
+├── pet_management/
+│   ├── auth.py
+│   ├── db.py
+│   ├── demo.py
+│   ├── dictionaries.py
+│   ├── errors.py
+│   ├── events.py
+│   ├── maintenance.py
+│   ├── pets.py
+│   ├── users.py
+│   ├── validation.py
+│   ├── static/
+│   └── templates/
+├── tests/
+├── requirements.txt
+├── requirements-dev.txt
+└── README.md
+```
 
-   ```sh
-   flask --app pet_management restore-db instance/backups/ИМЯ_ФАЙЛА.sqlite3
-   flask --app pet_management check-db
-   ```
+## Database
 
-3. Снова запустите Flask и войдите. Перед заменой система сохраняет проверенную текущую БД в новую резервную копию. Если текущая БД повреждена и сделать проверенную копию невозможно, сохраните повреждённый файл отдельно при остановленном сервере и повторите восстановление.
+The relational SQLite database contains:
 
-## Тестирование
+- 8 application tables
+- 9 triggers
+- 8 explicitly defined indexes
 
-```sh
-python -m pytest -q
+Data integrity is maintained through primary keys, foreign keys, constraints, triggers, and transactions.
+
+## Backup and Recovery
+
+Database backups can be created through the administrator interface.
+
+Before restoring a database, stop the application and all processes using the database.
+
+```bash
+flask --app pet_management restore-db instance/backups/BACKUP_FILE.sqlite3
 flask --app pet_management check-db
 ```
 
-Pytest использует отдельные временные базы. Команда проверки БД сверяет рабочую структуру, внешние ключи и физическую целостность.
+The application stores runtime data in the `instance/` directory by default. A different directory can be configured through `PETS_INSTANCE`.
 
-- [Описание программы и базы данных](docs/program.md)
-- [Программа, методика и протокол испытаний](docs/testing.md)
-- [Трассировка требований](TRACEABILITY.md)
+## Testing
+
+Run automated tests:
+
+```bash
+python -m pytest -q
+```
+
+Verify database integrity:
+
+```bash
+flask --app pet_management check-db
+```
+
+Latest recorded test results:
+
+```text
+42 passed in 19.01s
+```
+
+The test suite covers database constraints, authentication, authorization, input validation, backup, recovery, and data integrity.
+
+## Documentation
+
+- [Database Design](docs/database.pdf)
+- [Technical Requirements](REQUIREMENTS.md)
+- [Program Description](docs/program.md)
+- [Testing Documentation](docs/testing.md)
+- [Requirements Traceability](TRACEABILITY.md)
+
+## Status
+
+Version 1.0.0 — implemented and tested locally.
+
+The application is intended for educational pet record management and does not replace professional veterinary services.

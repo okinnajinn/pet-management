@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import csrf, input, choices, actions %}
+{% block title %}Карточка питомца · Лапы{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>{{ 'Редактирование карточки' if pet else 'Новый питомец' }}</h1></div></header>
+{% if not owners or not species %}<p class="notice">Для регистрации нужны <a href="{{ url_for('users.list_users') }}">учётная запись владельца</a> и <a href="{{ url_for('dictionaries.catalog') }}">вид в справочнике</a>.</p>{% endif %}
+<form method="post" class="panel stack form-panel" data-breed-filter>{{ csrf() }}
+<div class="fields">
+{{ input('Кличка','name',pet.name if pet else '',required=true) }}
+{{ choices('Пол','sex',sexes.items(),pet.sex if pet else 'unknown',required=true) }}
+<label>Владелец<select name="owner_id" required><option value="">Выберите владельца</option>{% for row in owners %}<option value="{{ row.id }}" {% if pet and row.id == pet.owner_id %}selected{% endif %}>{{ row.full_name }}</option>{% endfor %}</select></label>
+<label>Вид<select name="species_id" required><option value="">Выберите вид</option>{% for row in species %}<option value="{{ row.id }}" {% if pet and row.id == pet.species_id %}selected{% endif %}>{{ row.name }}</option>{% endfor %}</select></label>
+<label>Порода<select name="breed_id"><option value="">Не указана</option>{% for row in breeds %}<option data-species="{{ row.species_id }}" value="{{ row.id }}" {% if pet and row.id == pet.breed_id %}selected{% endif %}>{{ row.name }} · {{ row.species }}</option>{% endfor %}</select></label>
+{{ input('Дата рождения','birth_date',pet.birth_date if pet else '','date') }}
+{{ input('Микрочип','microchip',pet.microchip if pet else '') }}
+</div>
+{{ actions(url_for('pets.detail',pet_id=pet.id) if pet else url_for('pets.list_pets')) }}
+</form>
+{% endblock %}

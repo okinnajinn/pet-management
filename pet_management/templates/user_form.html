@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import csrf, input, choices, actions %}
+{% block title %}Учётная запись · Лапы{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Редактирование пользователя' if account else 'Новый пользователь' }}</h1></header>
+<form method="post" class="panel stack form-panel">{{ csrf() }}
+<div class="fields">
+{{ input('ФИО','full_name',account.full_name if account else '',required=true) }}
+{{ input('Логин','login',account.login if account else '',required=true) }}
+{{ choices('Роль','role',roles.items(),account.role if account else 'owner',required=true) }}
+{{ choices('Статус','is_active',[('1','Активна'),('0','Заблокирована')],account.is_active|string if account else '1',required=true) }}
+{{ input('Телефон','phone',account.phone if account else '','tel') }}
+{{ input('Электронная почта','email',account.email if account else '','email') }}
+{{ input('Новый пароль' if account else 'Пароль','password','','password',not account,'new-password') }}
+</div>
+{% if account %}<small>Оставьте поле нового пароля пустым, чтобы сохранить текущий пароль.</small>{% endif %}
+{{ actions(url_for('users.list_users')) }}
+</form>
+{% endblock %}

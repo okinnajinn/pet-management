@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Ошибка {{ status }} · Лапы{% endblock %}
+{% block content %}<section class="panel error-panel"><h1>Ошибка {{ status }}</h1><p role="alert">{{ message }}</p><a class="button" href="{{ url_for('index') if g.user else url_for('auth.login') }}">{{ 'К списку питомцев' if g.user else 'К странице входа' }}</a></section>{% endblock %}

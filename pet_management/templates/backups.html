@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import csrf %}
+{% block title %}Резервные копии · Лапы{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Резервные копии</h1><form method="post">{{ csrf() }}<button>Создать копию</button></form></header>
+<section class="panel"><h2>Копии на сервере</h2><ul class="plain">
+{% for copy in copies %}<li><code>{{ copy.name }}</code></li>{% else %}<li class="subtle">Резервных копий пока нет.</li>{% endfor %}
+</ul><p class="subtle">Восстановление выполняется с сервера командой <code>restore-db</code> после остановки приложения.</p></section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import csrf %}
+{% block title %}{{ pet.name }} · Лапы{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pets.list_pets',archive=1) if pet.is_archived else url_for('pets.list_pets') }}">← {{ 'Архив' if pet.is_archived else 'Питомцы' }}</a>
+<header class="page-head"><div><h1>{{ pet.name }} {% if pet.is_archived %}<span class="tag muted">В архиве</span>{% endif %}</h1><p>{{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</p></div>
+{% if g.user.role == 'admin' %}<div class="actions"><a class="button secondary" href="{{ url_for('pets.edit',pet_id=pet.id) }}">Редактировать</a>{% if not pet.is_archived %}<form data-confirm="Перенести карточку в архив?" method="post" action="{{ url_for('pets.archive',pet_id=pet.id) }}">{{ csrf() }}<button class="secondary">В архив</button></form>{% endif %}</div>{% endif %}
+</header>
+<div class="detail-grid">
+<section class="panel"><h2>О питомце</h2><dl class="details">
+<div><dt>Номер карточки</dt><dd>{{ pet.id }}</dd></div><div><dt>Пол</dt><dd>{{ sexes[pet.sex] }}</dd></div>
+<div><dt>Дата рождения</dt><dd>{{ pet.birth_date or 'Не указана' }}</dd></div>
+{% if age is not none %}<div><dt>Возраст, полных лет</dt><dd>{{ age }}</dd></div>{% endif %}
+<div><dt>Микрочип</dt><dd>{{ pet.microchip or 'Не указан' }}</dd></div>
+<div><dt>Владелец</dt><dd>{{ pet.owner }}</dd></div>
+{% if g.user.role in ('admin','owner') %}<div><dt>Телефон</dt><dd>{{ pet.owner_phone or 'Не указан' }}</dd></div><div><dt>Электронная почта</dt><dd>{{ pet.owner_email or 'Не указана' }}</dd></div>{% endif %}
+</dl></section>
+<section class="panel"><h2>Предстоящие мероприятия</h2>
+{% if upcoming %}<ul class="plain">{% for event in upcoming %}<li><time datetime="{{ event.next_date }}">{{ event.next_date }}</time><span>{{ event_types[event.event_type] }}</span></li>{% endfor %}</ul>{% else %}<p class="subtle">Предстоящих дат нет.</p>{% endif %}</section>
+</div>
+<section class="panel"><div class="section-head"><h2>История мероприятий</h2>{% if g.user.role == 'vet' and not pet.is_archived %}<a class="button" href="{{ url_for('events.edit',pet_id=pet.id) }}">＋ Добавить мероприятие</a>{% endif %}</div>
+{% for event in events %}
+<article class="event"><div><span class="tag">{{ event_types[event.event_type] }}</span> <time datetime="{{ event.event_date }}">{{ event.event_date }}</time><p class="comment">{{ event.comment }}</p><small>{{ event.vet }}{% if event.vaccine_name %} · Вакцина {{ event.vaccine_name }}{% endif %}{% if event.next_date %} · Следующая дата {{ event.next_date }}{% endif %}</small></div>
+<div class="actions">
+{% if g.user.role == 'vet' and event.vet_id == g.user.id and not pet.is_archived %}<a href="{{ url_for('events.edit',pet_id=pet.id,event_id=event.id) }}">Редактировать</a>{% endif %}
+{% if g.user.role == 'admin' or (g.user.role == 'vet' and event.vet_id == g.user.id) %}<a href="{{ url_for('events.history',pet_id=pet.id,event_id=event.id) }}">Предыдущие версии</a>{% endif %}
+</div></article>
+{% else %}<p class="subtle">Мероприятий пока нет.</p>{% endfor %}
+</section>
+{% if g.user.role == 'admin' %}
+<section class="panel"><h2>Доступ ветеринаров</h2>
+<ul class="plain">{% for vet in grants %}
+<li><span>{{ vet.full_name }}{% if not vet.is_active %} · заблокирован{% endif %}</span>
+<form data-confirm="Отозвать доступ ветеринара?" action="{{ url_for('pets.revoke',pet_id=pet.id,vet_id=vet.id) }}" method="post">{{ csrf() }}<button class="secondary">Отозвать доступ</button></form></li>
+{% else %}<li class="subtle">Выданных разрешений нет.</li>{% endfor %}</ul>
+{% if veterinarians %}
+<form class="inline-form" action="{{ url_for('pets.grant',pet_id=pet.id) }}" method="post">{{ csrf() }}
+<label>Ветеринар<select name="vet_id" required><option value="">Выберите специалиста</option>{% for vet in veterinarians %}<option value="{{ vet.id }}">{{ vet.full_name }}</option>{% endfor %}</select></label>
+<button>Предоставить доступ</button></form>
+{% endif %}</section>
+{% endif %}
+{% endblock %}

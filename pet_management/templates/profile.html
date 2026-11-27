@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import csrf, input, actions %}
+{% block title %}Мои контакты · Лапы{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Мои контакты</h1><p>{{ g.user.full_name }}</p></div></header>
+<form method="post" class="panel stack form-panel">{{ csrf() }}
+<div class="fields">
+{{ input('Телефон','phone',g.user.phone,'tel',false,'tel') }}
+{{ input('Электронная почта','email',g.user.email,'email',false,'email') }}
+</div>
+{{ actions(url_for('pets.list_pets')) }}
+</form>
+{% endblock %}

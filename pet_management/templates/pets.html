@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Архив' if archived else 'Питомцы' }} · Лапы{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>{{ 'Архив' if archived else ('Мои питомцы' if g.user.role == 'owner' else 'Питомцы') }}</h1><p>{{ 'Карточки с сохранённой историей' if archived else 'Карточки животных и ветеринарные мероприятия' }}</p></div>
+{% if g.user.role == 'admin' and not archived %}<a class="button" href="{{ url_for('pets.edit') }}">＋ Добавить питомца</a>{% endif %}</header>
+<form class="panel filters" method="get" data-breed-filter>
+{% if archived %}<input type="hidden" name="archive" value="1">{% endif %}
+<label>Кличка<input type="search" name="q" placeholder="Например, Луна" value="{{ query }}"></label>
+<label>Вид<select name="species_id"><option value="">Все виды</option>{% for row in species %}<option value="{{ row.id }}" {% if row.id == selected_species %}selected{% endif %}>{{ row.name }}</option>{% endfor %}</select></label>
+<label>Порода<select name="breed_id"><option value="">Все породы</option>{% for row in breeds %}<option data-species="{{ row.species_id }}" value="{{ row.id }}" {% if row.id == selected_breed %}selected{% endif %}>{{ row.name }}</option>{% endfor %}</select></label>
+<div class="actions"><button>Найти</button>{% if query or selected_species or selected_breed %}<a class="button secondary" href="{{ url_for('pets.list_pets',archive=1) if archived else url_for('pets.list_pets') }}">Сбросить</a>{% endif %}</div>
+</form>
+<div class="section-head"><h2>Карточки <span class="count">{{ pets|length }}</span></h2></div>
+<div class="cards">
+{% for pet in pets %}
+<a class="panel card" href="{{ url_for('pets.detail',pet_id=pet.id) }}">
+<span class="pet-icon" aria-hidden="true">{{ '🐈' if pet.species in ('Кошка','Кошки') else '🐕' if pet.species in ('Собака','Собаки') else '🐾' }}</span>
+<div><h3>{{ pet.name }}</h3><p>{{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</p>{% if g.user.role == 'admin' %}<small>{{ pet.owner }}</small>{% endif %}</div><span class="arrow" aria-hidden="true">↗</span>
+</a>
+{% else %}<p class="panel empty">Карточки не найдены.</p>{% endfor %}
+</div>
+{% endblock %}

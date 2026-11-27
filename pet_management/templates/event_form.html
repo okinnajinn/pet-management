@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import csrf, input, choices, actions %}
+{% block title %}Мероприятие · Лапы{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pets.detail',pet_id=pet.id) }}">← {{ pet.name }}</a>
+<header class="page-head"><h1>{{ 'Редактирование мероприятия' if event else 'Новое мероприятие' }}</h1></header>
+<form method="post" class="panel form-panel stack" data-event-form>{{ csrf() }}
+<div class="fields">
+{{ choices('Вид мероприятия','event_type',event_types.items(),event.event_type if event else 'exam',required=true) }}
+{{ input('Дата проведения','event_date',event.event_date if event else '','date',true) }}
+{{ input('Название вакцины','vaccine_name',event.vaccine_name if event else '') }}
+{{ input('Следующая дата','next_date',event.next_date if event else '','date') }}
+</div>
+<label>Результат<textarea name="comment" rows="5" required>{{ event.comment if event else '' }}</textarea></label>
+{{ actions(url_for('pets.detail',pet_id=pet.id)) }}
+</form>
+{% endblock %}

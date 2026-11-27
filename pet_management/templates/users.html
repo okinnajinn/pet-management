@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Пользователи · Лапы{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Пользователи</h1><a class="button" href="{{ url_for('users.edit_user') }}">＋ Создать учётную запись</a></header>
+<div class="panel table-wrap"><table><thead><tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Статус</th><th>Действие</th></tr></thead>
+<tbody>{% for user in users %}<tr><td>{{ user.full_name }}</td><td>{{ user.login }}</td><td>{{ roles[user.role] }}</td><td><span class="tag {{ 'muted' if not user.is_active else '' }}">{{ 'Активна' if user.is_active else 'Заблокирована' }}</span></td><td><a href="{{ url_for('users.edit_user',user_id=user.id) }}">Изменить</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

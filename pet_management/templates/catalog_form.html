@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import csrf, input, actions %}
+{% block title %}Редактор справочника · Лапы{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Редактирование' if item else 'Добавление' }} {{ 'вида' if kind == 'species' else 'породы' }}</h1></header>
+<form method="post" class="panel stack form-panel">{{ csrf() }}
+{{ input('Название','name',item.name if item else '',required=true) }}
+{% if kind == 'breeds' %}<label>Вид<select name="species_id" required><option value="">Выберите вид</option>{% for row in species %}<option value="{{ row.id }}" {% if item and row.id == item.species_id %}selected{% endif %}>{{ row.name }}</option>{% endfor %}</select></label>{% endif %}
+{{ actions(url_for('dictionaries.catalog')) }}
+</form>
+{% endblock %}

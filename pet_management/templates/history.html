@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Предыдущие версии · Лапы{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pets.detail',pet_id=pet.id) }}">← {{ pet.name }}</a>
+<header class="page-head"><div><h1>Предыдущие версии</h1><p>{{ event_types[event.event_type] }} · {{ event.event_date }}</p></div></header>
+<section class="panel">
+{% for row in revisions %}
+<article class="event"><div><small>Изменено {{ row.changed_at }} UTC</small><h2>{{ event_types[row.old_event_type] }} · {{ row.old_event_date }}</h2><p class="comment">{{ row.old_comment }}</p>
+{% if row.old_vaccine_name %}<p>Вакцина {{ row.old_vaccine_name }}</p>{% endif %}
+{% if row.old_next_date %}<p>Следующая дата {{ row.old_next_date }}</p>{% endif %}</div></article>
+{% else %}<p class="subtle">Запись ещё не изменялась.</p>{% endfor %}
+</section>
+{% endblock %}
